@@ -1,7 +1,7 @@
 package nl.novi.springboothuiswerkles1.service;
 
 
-import nl.novi.springboothuiswerkles1.model.Genre;
+import nl.novi.springboothuiswerkles1.entities.Genre;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -69,11 +69,12 @@ public class GenreService {
      * @param genreInput
      * @return
      */
-    public Genre updateGenre(Long id, Genre genreInput) {
+    public Genre updateGenre(Long id, Genre genreInput){
         Genre existingGenreEntity = findGenreById(id);
 
         existingGenreEntity.setName(genreInput.getName());
         existingGenreEntity.setDescription(genreInput.getDescription());
+        return existingGenreEntity;
     }
 
     /**
@@ -105,5 +106,7 @@ public class GenreService {
         }
         return highest + 1;
     }
+
+
 
 }

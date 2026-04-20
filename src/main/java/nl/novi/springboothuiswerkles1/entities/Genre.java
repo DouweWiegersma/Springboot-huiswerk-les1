@@ -1,4 +1,4 @@
-package nl.novi.springboothuiswerkles1.model;
+package nl.novi.springboothuiswerkles1.entities;
 
 public class Genre {
         /**
