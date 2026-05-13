@@ -1,112 +1,76 @@
 package nl.novi.springboothuiswerkles1.service;
-
-
-import nl.novi.springboothuiswerkles1.entities.Genre;
+import nl.novi.springboothuiswerkles1.dto.GenreDTO;
+import nl.novi.springboothuiswerkles1.entities.GenreEntity;
+import nl.novi.springboothuiswerkles1.mapper.GenreMapper;
+import nl.novi.springboothuiswerkles1.repositories.GenreRepository;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Deze GenreService is een tijdelijke oplossing om een echte GenreService na te bootsen.
- * In de volgende les zul je deze GenreService moeten aanpassen of een nieuwe GenreService maken,
- * zodat het gebruik maakt van een database in plaats van een ArrayList.
- * De beschikbare methodes in deze Service zijn:
- * - findAllGenres
- * - findGenreById
- * - createGenre
- * - updateGenre
- * - deleteGenre
- */
+
 @Service
 public class GenreService {
 
 
-    private final ArrayList<Genre> genreRepository;
+    private final GenreRepository genreRepository;
+    private final GenreMapper genreMapper;
 
-    public GenreService() {
-        genreRepository = new ArrayList<>();
+    public GenreService(GenreRepository genreRepository, GenreMapper genreMapper) {
+        this.genreMapper = genreMapper;
+        this.genreRepository = genreRepository;
     }
 
-    /**
-     * Haalt alle record uit de mock-database op.
-     * Als de mock-database leeg is, wordt een lege lijst gertourneerd.
-     *
-     * @return
-     */
-    public List<Genre> findAllGenres() {
-        return genreRepository;
+    public List<GenreDTO> findAllGenres(){
+//        Hier haal je een lijst op van GenreEntity objecten uit de database.
+       List<GenreEntity> allEntities = genreRepository.findAll();
+//        Met stream() begin je een verwerkings-pipeline op die lijst.
+//        Met map() wordt elk GenreEntity één voor één omgezet naar een GenreDTO door de mapper.
+//        Je kan de map ook zo schrijven:
+//        .map(entity -> genreMapper.toDTO(entity))
+//        Daarna wordt met toList() alles weer verzameld in een nieuwe lijst van DTO’s die je teruggeeft.
+        return allEntities.stream().map(genreMapper::toDTO).toList();
     }
 
-    /**
-     * Haalt een bestaande Genre-record op uit de mock-database op basis van het id.
-     * Als er geen record bestaat met dat id, wordt een Exception opgegooid.
-     *
-     * @param id
-     * @return
-     */
-    public Genre findGenreById(Long id) {
-        return genreRepository.stream().filter(g -> g.getId().equals(id)).findFirst().orElseThrow(() -> new IndexOutOfBoundsException("Genre met ID " + id + " niet gevonden"));
+    public GenreDTO findGenreById(Long id){
+//        Hier maak je een variabele van een Entity
+//        In die variabele haal je een object op uit de repository die je opzoekt door middel van het id
+        GenreEntity genreEntity = genreRepository.findById(id).orElseThrow(() -> new RuntimeException("Genre niet gevonden!"));
+//        Vervolgens geef je dit object terug naar de client maar die zet je om naar een dto door middel van een mapper.
+        return genreMapper.toDTO(genreEntity);
     }
 
-    /**
-     * Slaat een nieuw Genre-record op in de mock-database en maakt daarbij een uniek ID aan voor het object.
-     *
-     * @param genre Het te creëren en op te slaan genre. Moet niet `null` zijn.
-     * @return Het opgeslagen Genre-object met het toegekende id.
-     */
-    public Genre createGenre(Genre genre) {
-        genre.setId(findNextId(genreRepository));
-        genreRepository.add(genre);
-        return genre;
+    public GenreDTO createGenre(GenreDTO genreDTO){
+//        hier maak je een variabele genreEntity waarbij je de genreDto die je mee geeft als parameter omzet naar een entity object
+        GenreEntity genreEntity = genreMapper.toEntity(genreDTO);
 
-    }
-
-    /**
-     * Update een bestaande Genre-record uit de mock-database op basis van het id.
-     *
-     * @param id
-     * @param genreInput
-     * @return
-     */
-    public Genre updateGenre(Long id, Genre genreInput){
-        Genre existingGenreEntity = findGenreById(id);
-
-        existingGenreEntity.setName(genreInput.getName());
-        existingGenreEntity.setDescription(genreInput.getDescription());
-        return existingGenreEntity;
-    }
-
-    /**
-     * Verwijderd een Genre uit de mock-database op basis van het id
-     *
-     * @param id
-     */
-    public void deleteGenre(Long id) {
-        try {
-            Genre existingGenreEntity = findGenreById(id);
-            genreRepository.remove(existingGenreEntity);
-        } catch (IndexOutOfBoundsException _) {
-        }
-
-    }
-
-    /**
-     * Een database maakt automatisch de volgende, unieke Primary Key voor je.
-     * Deze helper-methode bootst die functionaliteit na in de ArrayList.
-     */
-    private Long findNextId(ArrayList<Genre> genreRepository) {
-        Long highest = 0L;
-        if (!genreRepository.isEmpty()) {
-            for (Genre genre : genreRepository) {
-                if (genre.getId() > highest) {
-                    highest = genre.getId();
-                }
-            }
-        }
-        return highest + 1;
+//        hier sla je de nieuwe entity vervolgens op met genreRepository.save
+//        En die nieuwe entity sla je in een variabele op (newEntity
+        GenreEntity newEntity = genreRepository.save(genreEntity);
+//        die variabele wordt weer omgezet naar een dto door de mapper
+//        zodat de client dat weer terug krijgt.
+        return genreMapper.toDTO(newEntity);
     }
 
 
+    public GenreDTO updateGenre(Long id, GenreDTO genreDTO) {
+//        hier haal je id op uit de repository
+        GenreEntity entity = genreRepository.findById(id).orElseThrow(() -> new RuntimeException("Genre niet gevonden!"));
+
+        // update bestaande entity via mapper
+//        hier zeg je eigenlijk setEntity(genreDTO.getname)....
+//        dit doet de mapper methode
+        genreMapper.updateEntityFromDto(genreDTO, entity);
+
+//        Door de mapper is de entity geupdated en kan je hem nu opslaan in de repository
+        GenreEntity saved = genreRepository.save(entity);
+
+//        hier map je de entity terug naar een dto zodat je die weer terug kan sturen naar de client
+        return genreMapper.toDTO(saved);
+    }
+
+
+//    hier hoef je geen mapping toe te passen omdat je simpel weg gewoon een id verwijderd dus niks hoeft om te zetten.
+    public void deleteGenre(Long id){
+        genreRepository.deleteById(id);
+    }
 
 }
