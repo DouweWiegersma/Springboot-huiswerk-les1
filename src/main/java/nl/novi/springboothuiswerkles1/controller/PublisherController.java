@@ -1,5 +1,7 @@
 package nl.novi.springboothuiswerkles1.controller;
-import nl.novi.springboothuiswerkles1.dto.PublisherDTO;
+import jakarta.validation.Valid;
+import nl.novi.springboothuiswerkles1.dto.PublisherRequestDto;
+import nl.novi.springboothuiswerkles1.dto.PublisherResponseDto;
 import nl.novi.springboothuiswerkles1.service.PublisherService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,25 +20,25 @@ public class PublisherController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PublisherDTO>> findAllPublishers(){
-      List<PublisherDTO> allPublisherDTOS = publisherService.findAllPublishers();
+    public ResponseEntity<List<PublisherResponseDto>> findAllPublishers(){
+      List<PublisherResponseDto> allPublisherDTOS = publisherService.findAllPublishers();
       return ResponseEntity.status(HttpStatus.OK).body(allPublisherDTOS);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PublisherDTO> findPublisherById(@PathVariable Long id){
+    public ResponseEntity<PublisherResponseDto> findPublisherById(@PathVariable Long id){
         return ResponseEntity.status(HttpStatus.OK).body(publisherService.findPublisherId(id));
     }
 
     @PostMapping
-    public ResponseEntity<PublisherDTO> postPublisher(@RequestBody PublisherDTO dto){
-        PublisherDTO newDTO = publisherService.createPublisher(dto);
+    public ResponseEntity<PublisherResponseDto> postPublisher(@Valid @RequestBody PublisherRequestDto dto){
+        PublisherResponseDto newDTO = publisherService.createPublisher(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(newDTO);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PublisherDTO> updatePublisher(@PathVariable Long id, @RequestBody PublisherDTO dto){
-        PublisherDTO updatedDTO = publisherService.updatePublisher(id, dto);
+    public ResponseEntity<PublisherResponseDto> updatePublisher(@PathVariable Long id, @Valid @RequestBody PublisherRequestDto dto){
+        PublisherResponseDto updatedDTO = publisherService.updatePublisher(id, dto);
         return ResponseEntity.status(HttpStatus.OK).body(updatedDTO);
     }
 

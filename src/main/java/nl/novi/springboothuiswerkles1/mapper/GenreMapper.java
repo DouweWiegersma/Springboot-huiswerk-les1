@@ -1,28 +1,31 @@
 package nl.novi.springboothuiswerkles1.mapper;
-import nl.novi.springboothuiswerkles1.dto.GenreDTO;
+import nl.novi.springboothuiswerkles1.dto.GenreRequestDto;
+import nl.novi.springboothuiswerkles1.dto.GenreResponseDto;
 import nl.novi.springboothuiswerkles1.entities.GenreEntity;
 import org.springframework.stereotype.Component;
 
 @Component
 public class GenreMapper {
 
-    public GenreEntity toEntity(GenreDTO dto){
+    public GenreEntity toEntity(GenreRequestDto dto){
         GenreEntity entity = new GenreEntity();
-        entity.setName(dto.getName());
-        entity.setDescription(dto.getDescription());
+        entity.setName(dto.name());
+        entity.setDescription(dto.description());
         return entity;
     }
 
-    public GenreDTO toDTO(GenreEntity entity){
-        GenreDTO dto = new GenreDTO();
-        dto.setName(entity.getName());
-        dto.setDescription(entity.getDescription());
-        dto.setId(entity.getId());
-        return dto;
+    public GenreResponseDto toDTO(GenreEntity entity){
+        GenreResponseDto dto = new GenreResponseDto(
+                entity.getId(),
+                entity.getName(),
+                entity.getDescription()
+        );
+                return dto;
+    }
+    public void updateEntityFromDto(GenreRequestDto dto, GenreEntity entity){
+        entity.setName(dto.name());
+        entity.setDescription(dto.description());
     }
 
-    public void updateEntityFromDto(GenreDTO dto, GenreEntity entity) {
-        entity.setName(dto.getName());
-        entity.setDescription(dto.getDescription());
-    }
 }
+

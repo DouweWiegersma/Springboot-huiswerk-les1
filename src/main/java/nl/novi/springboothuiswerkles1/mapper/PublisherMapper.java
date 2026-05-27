@@ -1,32 +1,33 @@
 package nl.novi.springboothuiswerkles1.mapper;
-
-import nl.novi.springboothuiswerkles1.dto.PublisherDTO;
+import nl.novi.springboothuiswerkles1.dto.PublisherRequestDto;
+import nl.novi.springboothuiswerkles1.dto.PublisherResponseDto;
 import nl.novi.springboothuiswerkles1.entities.PublisherEntity;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PublisherMapper {
 
-    public PublisherDTO toDto(PublisherEntity publisherEntity) {
-        PublisherDTO dto = new PublisherDTO();
-        dto.setId(publisherEntity.getId());
-        dto.setName(publisherEntity.getName());
-        dto.setContactDetails(publisherEntity.getContactDetails());
-        dto.setAddress(publisherEntity.getAddress());
+    public PublisherResponseDto toDto(PublisherEntity publisherEntity) {
+        PublisherResponseDto dto = new PublisherResponseDto(
+                publisherEntity.getId(),
+                publisherEntity.getName(),
+                publisherEntity.getContactDetails(),
+                publisherEntity.getAddress()
+        );
         return dto;
     }
 
-    public PublisherEntity toEntity(PublisherDTO publisherDTO){
+    public PublisherEntity toEntity(PublisherRequestDto dto){
         PublisherEntity entity = new PublisherEntity();
-        entity.setAddress(publisherDTO.getAddress());
-        entity.setContactDetails(publisherDTO.getContactDetails());
-        entity.setName(publisherDTO.getName());
+        entity.setAddress(dto.address());
+        entity.setName(dto.name());
+        entity.setContactDetails(dto.contactDetails());
         return entity;
     }
 
-    public void update(PublisherEntity entity, PublisherDTO dto){
-            entity.setName(dto.getName());
-            entity.setAddress(dto.getAddress());
-            entity.setContactDetails(dto.getContactDetails());
+    public void update(PublisherEntity entity, PublisherRequestDto dto){
+            entity.setContactDetails(dto.contactDetails());
+            entity.setName(dto.name());
+            entity.setAddress(dto.address());
     }
 }
