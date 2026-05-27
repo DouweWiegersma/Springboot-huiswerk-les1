@@ -1,109 +1,55 @@
 package nl.novi.springboothuiswerkles1.service;
-
-
-import nl.novi.springboothuiswerkles1.model.Genre;
+import nl.novi.springboothuiswerkles1.dto.GenreRequestDto;
+import nl.novi.springboothuiswerkles1.dto.GenreResponseDto;
+import nl.novi.springboothuiswerkles1.entities.GenreEntity;
+import nl.novi.springboothuiswerkles1.exceptions.RecordNotFoundException;
+import nl.novi.springboothuiswerkles1.mapper.GenreMapper;
+import nl.novi.springboothuiswerkles1.repositories.GenreRepository;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Deze GenreService is een tijdelijke oplossing om een echte GenreService na te bootsen.
- * In de volgende les zul je deze GenreService moeten aanpassen of een nieuwe GenreService maken,
- * zodat het gebruik maakt van een database in plaats van een ArrayList.
- * De beschikbare methodes in deze Service zijn:
- * - findAllGenres
- * - findGenreById
- * - createGenre
- * - updateGenre
- * - deleteGenre
- */
+
 @Service
 public class GenreService {
 
+    private final GenreRepository genreRepository;
+    private final GenreMapper genreMapper;
 
-    private final ArrayList<Genre> genreRepository;
-
-    public GenreService() {
-        genreRepository = new ArrayList<>();
+    public GenreService(GenreRepository genreRepository, GenreMapper genreMapper) {
+        this.genreMapper = genreMapper;
+        this.genreRepository = genreRepository;
     }
 
-    /**
-     * Haalt alle record uit de mock-database op.
-     * Als de mock-database leeg is, wordt een lege lijst gertourneerd.
-     *
-     * @return
-     */
-    public List<Genre> findAllGenres() {
-        return genreRepository;
+
+    public List<GenreResponseDto> findAllGenres(){
+       List<GenreEntity> allEntities = genreRepository.findAll();
+        return allEntities.stream().map(genreMapper::toDTO).toList();
     }
 
-    /**
-     * Haalt een bestaande Genre-record op uit de mock-database op basis van het id.
-     * Als er geen record bestaat met dat id, wordt een Exception opgegooid.
-     *
-     * @param id
-     * @return
-     */
-    public Genre findGenreById(Long id) {
-        return genreRepository.stream().filter(g -> g.getId().equals(id)).findFirst().orElseThrow(() -> new IndexOutOfBoundsException("Genre met ID " + id + " niet gevonden"));
+    public GenreResponseDto findGenreById(Long id){
+        GenreEntity genreEntity = genreRepository.findById(id).orElseThrow(() -> new RecordNotFoundException("Genre niet gevonden met id: " + id));
+        return genreMapper.toDTO(genreEntity);
     }
 
-    /**
-     * Slaat een nieuw Genre-record op in de mock-database en maakt daarbij een uniek ID aan voor het object.
-     *
-     * @param genre Het te creëren en op te slaan genre. Moet niet `null` zijn.
-     * @return Het opgeslagen Genre-object met het toegekende id.
-     */
-    public Genre createGenre(Genre genre) {
-        genre.setId(findNextId(genreRepository));
-        genreRepository.add(genre);
-        return genre;
+    public GenreResponseDto createGenre(GenreRequestDto genreDTO){
+        if(genreDTO == null){
+            throw new IllegalArgumentException("Genre input mag niet leeg zijn");
+        } else{
+        GenreEntity genreEntity = genreMapper.toEntity(genreDTO);
+        GenreEntity newEntity = genreRepository.save(genreEntity);
+        return genreMapper.toDTO(newEntity);
+    }}
 
+
+    public GenreResponseDto updateGenre(Long id, GenreRequestDto genreDTO) {
+        GenreEntity entity = genreRepository.findById(id).orElseThrow(() -> new RecordNotFoundException("Genre kan niet worden geupdated met id: " + id));
+        genreMapper.updateEntityFromDto(genreDTO, entity);
+        GenreEntity saved = genreRepository.save(entity);
+        return genreMapper.toDTO(saved);
     }
 
-    /**
-     * Update een bestaande Genre-record uit de mock-database op basis van het id.
-     *
-     * @param id
-     * @param genreInput
-     * @return
-     */
-    public Genre updateGenre(Long id, Genre genreInput) {
-        Genre existingGenreEntity = findGenreById(id);
-
-        existingGenreEntity.setName(genreInput.getName());
-        existingGenreEntity.setDescription(genreInput.getDescription());
-    }
-
-    /**
-     * Verwijderd een Genre uit de mock-database op basis van het id
-     *
-     * @param id
-     */
-    public void deleteGenre(Long id) {
-        try {
-            Genre existingGenreEntity = findGenreById(id);
-            genreRepository.remove(existingGenreEntity);
-        } catch (IndexOutOfBoundsException _) {
-        }
-
-    }
-
-    /**
-     * Een database maakt automatisch de volgende, unieke Primary Key voor je.
-     * Deze helper-methode bootst die functionaliteit na in de ArrayList.
-     */
-    private Long findNextId(ArrayList<Genre> genreRepository) {
-        Long highest = 0L;
-        if (!genreRepository.isEmpty()) {
-            for (Genre genre : genreRepository) {
-                if (genre.getId() > highest) {
-                    highest = genre.getId();
-                }
-            }
-        }
-        return highest + 1;
+    public void deleteGenre(Long id){
+        genreRepository.deleteById(id);
     }
 
 }
